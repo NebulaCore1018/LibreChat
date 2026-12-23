@@ -1,0 +1,28 @@
+name: Sync Upstream Main
+
+on:
+  schedule:
+    - cron: '0 16 * * *' # 每天 UTC 16:00 自動執行（澳門時間 00:00）
+  workflow_dispatch:     # 允許手動觸發
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync from upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/LibreChat-AI/LibreChat.git
+          git fetch upstream main
+          git merge --ff-only upstream/main
+          git push origin main
